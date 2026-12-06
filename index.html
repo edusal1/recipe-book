@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recipes">
+<meta name="theme-color" content="#3b4a3f">
+<title>Recipe Book</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, quiet and minimal, easy on the eyes
+   IDEA a home recipe box: index cards filed under the appliance
+   PICTURE the shelf of recipe cards; inside, the three-column price ticket with totals
+   COLOUR soft sage-grey ground, deep herb green ink band, one warm orange accent; night is charcoal-green
+   TYPE Rubik 700 + Rubik
+   LAYOUT home: title, appliance section, card grid. recipe: title, three totals, list, ingredients, steps; stack on phone */
+:root{color-scheme:light dark;--bg:light-dark(#eef0ec,#161a17);--card:light-dark(#f8f9f6,#1f2420);--ink:light-dark(#2b302c,#dfe3dc);--mute:light-dark(#68706a,#9aa39b);--line:light-dark(#dde1da,#2d332e);--green:light-dark(#3b4a3f,#a9c2ae);--acc:light-dark(#c8642f,#e39363);--soft:light-dark(#e3e8e1,#252b26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+h3{font-size:17px;margin:22px 0 8px;font-weight:600}
+p{margin:0}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.brand{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.brand img{width:52px;height:52px;border-radius:12px}
+.shelf{margin-top:34px}
+.shelfhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--green);padding-bottom:8px;margin-bottom:16px}
+.shelfhead h2{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
+.rc{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .15s}
+.rc:hover{transform:translateY(-2px)}
+.rc svg{display:block;width:100%;height:120px;background:var(--soft)}
+.rc .b{padding:14px 16px 16px;display:grid;gap:4px}
+.rc strong{font-size:18px;line-height:1.25}
+.rc .price{font-weight:600;color:var(--green);white-space:nowrap}
+.rc.empty{border-style:dashed;background:transparent;justify-content:center;align-items:center;text-align:center;padding:24px;min-height:220px;color:var(--mute)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--green);font-weight:600;text-decoration:none;margin-bottom:8px}
+.lede{max-width:60ch;margin-top:8px}
+.tots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.tot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tot.best{background:var(--green);color:var(--bg);border-color:var(--green)}
+.tot .l{font-size:14px;opacity:.85}
+.tot .n{font-size:clamp(24px,5vw,36px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,24px);margin-top:22px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;font-weight:500;color:var(--mute);text-align:right;padding:6px 6px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.p{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.p a{color:var(--ink);text-decoration-color:var(--line);text-underline-offset:3px}
+td.bud{font-weight:600;color:var(--green)}
+td.bud small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+tr.cat td{font-weight:600;padding-top:18px;color:var(--green);border-bottom:0}
+.nm label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.nm input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--green)}
+.nm small{display:block;color:var(--mute);font-size:13px}
+tr.have td{opacity:.45}
+tr.have .nm span{text-decoration:line-through}
+tfoot td{font-weight:700;border-bottom:0;padding-top:14px}
+.est{color:var(--mute);font-weight:400}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{font:500 15px Rubik,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:6px 30px}
+.ing{list-style:none;padding:0;margin:0}
+.ing li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ing b{white-space:nowrap;font-weight:500;color:var(--mute)}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.steps li:last-child{border-bottom:0}
+.steps li::before{content:counter(s);font-size:24px;font-weight:700;color:var(--acc);line-height:1.2}
+.steps strong{display:block}
+.tm{font:500 14px Rubik,sans-serif;margin-top:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer}
+.tips{margin:0;padding-left:18px}
+.tips li{margin-bottom:8px}
+.timer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));background:var(--green);color:var(--bg);border-radius:14px;padding:8px 10px 8px 16px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100% - 32px)}
+.timer.on{display:flex}
+.timer span{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.timer em{font-style:normal;font-size:14px}
+.timer button{font:500 14px Rubik,sans-serif;border:0;border-radius:8px;padding:8px 12px;min-height:40px;background:var(--bg);color:var(--ink);cursor:pointer}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 3px}.tot{padding:10px}.tot .l{font-size:13px}.hide-s{display:none}}
+@media(prefers-reduced-motion:reduce){.rc{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="timer" id="timer" role="status"><span id="tleft">0:00</span><em id="tname"></em><button id="tstop">Stop</button></div>
+
+<script>
+{
+const W=q=>'https://www.walmart.com/search?q='+encodeURIComponent(q);
+const T=q=>'https://www.target.com/s?searchTerm='+encodeURIComponent(q);
+// Appliances are shelves; each recipe sits on one. Add new recipes to this array.
+const shelves=[{id:'crispi',name:'Ninja Crispi Pro',note:'Air fryer recipes'}];
+// item: [id, name, buy, group, walmart [price,url,checked,note], target [price,url,checked,note], have-by-default]
+const recipes=[{
+ id:'shawarma',shelf:'crispi',title:'Chicken shawarma, from scratch',serves:'6 wraps',time:'About 1 hr, plus marinating',
+ blurb:'Homemade flatbread, spiced chicken thighs, garlic white sauce and sumac onions, all in the Crispi.',
+ art:'shawarma',
+ items:[
+ ['chk','Boneless skinless chicken thighs','2 lb','Meat & dairy',[10.23,'https://www.walmart.com/ip/778091348',1,'2.75–4 lb tray'],[9.98,'https://www.target.com/p/-/A-95227734',1,'$4.99/lb']],
+ ['yog','Whole-milk Greek yogurt','32 oz','Meat & dairy',[3.93,'https://www.walmart.com/ip/5298196208',1],[3.69,'https://www.target.com/p/-/A-78362089',1]],
+ ['lem','Lemons','3','Produce',[3.92,'https://www.walmart.com/ip/44391659',1,'2 lb bag'],[2.67,T('lemons'),0]],
+ ['gar','Garlic','1 head','Produce',[0.72,'https://www.walmart.com/ip/44391100',1],[0.79,T('garlic bulb'),0]],
+ ['oni','Red onions','2','Produce',[1.80,W('red onion'),0],[2.00,T('red onion'),0]],
+ ['tom','Tomatoes','2','Produce',[1.50,W('roma tomatoes'),0],[1.80,T('roma tomatoes'),0]],
+ ['cuc','Cucumber','1','Produce',[0.78,W('cucumber'),0],[0.89,T('cucumber'),0]],
+ ['par','Parsley','1 bunch','Produce',[0.88,W('fresh parsley'),0],[1.29,T('fresh parsley'),0]],
+ ['rom','Romaine lettuce','1 head','Produce',[1.98,W('romaine lettuce'),0],[2.49,T('romaine lettuce'),0]],
+ ['wwf','Whole wheat flour','5 lb','Pantry',[3.98,W('great value whole wheat flour'),0],[3.99,T('whole wheat flour good and gather'),0]],
+ ['apf','All-purpose flour','5 lb','Pantry',[2.98,W('great value all purpose flour'),0],[2.99,T('all purpose flour good and gather'),0]],
+ ['yst','Active dry yeast','3-pack','Pantry',[1.68,W('active dry yeast'),0],[1.99,T('active dry yeast'),0]],
+ ['hon','Honey','12 oz','Pantry',[3.48,W('great value honey'),0],[3.99,T('honey good and gather'),0]],
+ ['oil','Olive oil','17 oz','Pantry',[5.98,W('great value extra virgin olive oil'),0],[6.99,T('extra virgin olive oil good and gather'),0],1],
+ ['vin','White vinegar','32 oz','Pantry',[1.98,W('distilled white vinegar'),0],[1.69,T('white vinegar'),0],1],
+ ['sal','Salt','1','Pantry',[0.68,W('great value salt'),0],[0.99,T('plain salt good and gather'),1],1],
+ ['pep','Black pepper','1 jar','Pantry',[2.98,W('great value ground black pepper'),0],[2.99,T('ground black pepper good and gather'),0],1],
+ ['cum','Cumin','1 jar','Spices',[2.48,W('great value ground cumin'),0],[2.29,T('ground cumin good and gather'),0]],
+ ['pap','Smoked paprika','2 oz','Spices',[2.08,'https://www.walmart.com/ip/785841258',1],[2.29,T('smoked paprika good and gather'),0]],
+ ['cor','Coriander','1 jar','Spices',[2.48,W('ground coriander'),0],[2.49,T('ground coriander good and gather'),0]],
+ ['tur','Turmeric','1 jar','Spices',[2.48,W('great value ground turmeric'),0],[2.49,T('ground turmeric good and gather'),0]],
+ ['cin','Cinnamon','1 jar','Spices',[1.38,W('great value ground cinnamon'),0],[2.29,T('ground cinnamon good and gather'),1]],
+ ['all','Allspice','2 oz','Spices',[2.98,W('ground allspice'),0],[2.49,T('ground allspice good and gather'),1]],
+ ['car','Cardamom','2 oz','Spices',[5.46,W('great value organic ground cardamom'),1],[4.69,'https://www.target.com/p/-/A-85386975',1]],
+ ['sum','Sumac','2–4 oz','Spices',[7.99,'https://www.walmart.com/ip/2095785840',1,'4 oz'],[6.49,T('new york shuk ground sumac'),1,'2 oz']],
+ ['min','Dried mint (optional)','1 jar','Spices',[3.98,W('dried mint leaves'),0],[3.99,T('dried mint'),0],1],
+ ['cay','Cayenne (optional)','1 jar','Spices',[1.48,W('great value cayenne pepper'),0],[2.49,T('cayenne pepper'),0],1]
+ ],
+ ing:[
+ ['Flatbread',[['Whole wheat flour','1 cup'],['All-purpose flour','1 cup'],['Active dry yeast','1 tsp'],['Honey','1 tsp'],['Salt','1 tsp'],['Olive oil','1 tbsp'],['Warm water (105°F)','¾ cup']]],
+ ['Chicken & marinade',[['Chicken thighs','2 lb'],['Greek yogurt','½ cup'],['Lemon juice','1½ lemons'],['Garlic, grated','5 cloves'],['Olive oil','3 tbsp'],['White vinegar','1 tbsp']]],
+ ['Spice mix',[['Cumin','2 tsp'],['Paprika','2 tsp'],['Coriander','1 tsp'],['Turmeric','½ tsp'],['Cinnamon','½ tsp'],['Allspice','½ tsp'],['Cardamom','¼ tsp'],['Salt','2 tsp'],['Black pepper','1 tsp'],['Cayenne (optional)','¼ tsp']]],
+ ['Garlic white sauce',[['Greek yogurt','1 cup'],['Garlic, grated','2 cloves'],['Lemon juice','½ lemon'],['Olive oil','1 tbsp'],['Salt','½ tsp'],['Dried mint (optional)','pinch']]],
+ ['Toppings',[['Red onion, thin sliced','1'],['Sumac','1 tsp'],['Parsley, chopped','handful'],['Tomatoes, diced','2'],['Cucumber, diced','1'],['Romaine, shredded','½ head']]]
+ ],
+ steps:[
+ ['Marinate the chicken','Whisk the yogurt, lemon, garlic, olive oil, vinegar and all the spices. Coat the thighs, cover and refrigerate at least 1 hour, overnight is best.',60],
+ ['Make the dough','Stir warm water, honey and yeast. Add both flours, salt and olive oil, then knead 6–8 minutes until smooth and a little tacky.',7],
+ ['Let it rise','Oiled 6-qt glass, lid on, Proof setting (or somewhere warm) until about doubled.',60],
+ ['Mix the white sauce','Whisk Greek yogurt, garlic, lemon, olive oil, salt and mint. Chill.',0],
+ ['Shape the breads','Cut into 6 balls, rest 10 minutes, roll each about ¼ inch thick to fit flat in the 6-qt glass.',10],
+ ['Bake the flatbreads','Preheat 400°F for 3 min. Bake one at a time on the crisper plate, 3 min, flip, 2–3 min more. Keep wrapped in a towel.',3],
+ ['Air fry the chicken','Thighs flat in the 6-qt glass, Air Fry 400°F for 10 minutes.',10],
+ ['Flip and char','Flip and air fry 6–8 minutes more, until charred at the edges and 165°F inside.',7],
+ ['Rest, slice, crisp','Rest 5 minutes, slice thin, toss in the juices and Max Crisp 2–3 minutes.',5],
+ ['Sumac onions','Toss sliced red onion with sumac, a pinch of salt and parsley.',0],
+ ['Build the wraps','Flatbread, white sauce, chicken, sumac onions, tomato, cucumber, romaine. Roll tight.',0]
+ ],
+ tips:['Marinate overnight. The yogurt and lemon tenderize; the vinegar adds the shop tang.','Thighs, not breast: they stay juicy and char at the edges.','Sumac and cardamom are cheaper at Tazza (4126 N Mesa) or Jerusalem International Foods (5360 N Mesa).','Leftovers keep 2–3 days in the Crispi glass with the lid on. Reheat on Recrisp.']
+}];
+const art={shawarma:'<svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="78" y="12" width="4" height="100" fill="#b8a27a"/><path d="M56 24h48l-5 70H61z" fill="#d9763f"/><path d="M80 24h24l-5 70H80z" fill="#b85c2c"/><g fill="#8a3f1e" opacity=".45"><rect x="59" y="40" width="42" height="3"/><rect x="60" y="56" width="40" height="3"/><rect x="61" y="72" width="38" height="3"/></g><path d="M124 86c16-22 72-22 88 0z" fill="#e9d9b8"/><path d="M131 84c14-12 60-12 74 0" fill="none" stroke="#d9763f" stroke-width="7"/><circle cx="152" cy="74" r="4" fill="#c2453a"/><circle cx="182" cy="73" r="4" fill="#c2453a"/><path d="M163 69l6-5 5 6" fill="none" stroke="#5b8a5f" stroke-width="3"/></svg>'};
+const money=n=>'$'+n.toFixed(2);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={};
+try{st=JSON.parse(localStorage.getItem('crispibook1'))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('crispibook1',JSON.stringify(st))}catch(e){}};
+const have=r=>{if(!st[r.id]){st[r.id]={};r.items.forEach(i=>{if(i[6])st[r.id][i[0]]=1})}return st[r.id]};
+const tot=r=>{const h=have(r);let w=0,t=0,b=0;r.items.forEach(i=>{if(h[i[0]])return;w+=i[4][0];t+=i[5][0];b+=Math.min(i[4][0],i[5][0])});return{w,t,b}};
+const app=document.getElementById('app');
+
+const home=()=>{
+ app.innerHTML='<section class="band"><div class="wrap"><div class="brand"><img src="icon.png" alt=""><h1>Recipe book</h1></div><p class="mute">Whole-food recipes, filed by the appliance you cook them in. Tap a card to open it.</p>'+
+ shelves.map(s=>'<div class="shelf"><div class="shelfhead"><h2>'+esc(s.name)+'</h2><span class="mute small">'+esc(s.note)+'</span></div><div class="grid">'+
+ recipes.filter(r=>r.shelf===s.id).map(r=>{const x=tot(r);return '<a class="rc" href="#'+r.id+'">'+(art[r.art]||'')+'<div class="b"><strong>'+esc(r.title)+'</strong><span class="mute small">'+esc(r.serves)+' · '+esc(r.time)+'</span><span class="price">Budget '+money(x.b)+'</span></div></a>'}).join('')+
+ '<div class="rc empty"><p><strong style="color:var(--ink)">Next recipe</strong><br><span class="small">Ask Claude to add one and it will show up here.</span></p></div></div></div>').join('')+
+ '</div></section>';
+ document.title='Recipe Book';
+};
+
+const view=r=>{
+ const h=have(r),x=tot(r),groups=[...new Set(r.items.map(i=>i[3]))];
+ const cell=(p,i)=>'<td class="p"><a href="'+esc(p[1])+'" target="_blank" rel="noopener">'+(p[2]?'':'<span class="est">≈</span>')+money(p[0])+'</a></td>';
+ app.innerHTML='<section class="band"><div class="wrap"><a class="back" href="#">← All recipes</a><h1>'+esc(r.title)+'</h1><p class="lede mute">'+esc(r.blurb)+' '+esc(r.serves)+', '+esc(r.time.toLowerCase())+'.</p>'+
+ '<div class="tots"><div class="tot"><div class="l">Walmart</div><div class="n" id="tw">'+money(x.w)+'</div></div><div class="tot"><div class="l">Target</div><div class="n" id="tt">'+money(x.t)+'</div></div><div class="tot best"><div class="l">Budget</div><div class="n" id="tb">'+money(x.b)+'</div></div></div>'+
+ '<p class="small mute" style="margin-top:8px">Budget picks the cheaper store for each item. Uncheck anything you already have. ≈ marks a typical price; the rest were checked online Dec 6, 2026.</p>'+
+ '<div class="panel"><h2>Shopping list</h2><div class="scroll"><table><thead><tr><th>Item</th><th>Walmart</th><th>Target</th><th>Budget</th></tr></thead><tbody>'+
+ groups.map(g=>'<tr class="cat"><td colspan="4">'+esc(g)+'</td></tr>'+r.items.filter(i=>i[3]===g).map(i=>{const b=i[4][0]<=i[5][0];return '<tr data-id="'+i[0]+'"'+(h[i[0]]?' class="have"':'')+'><td class="nm"><label><input type="checkbox" id="n-'+r.id+'-'+i[0]+'"'+(h[i[0]]?'':' checked')+'><span>'+esc(i[1])+'<small>'+esc(i[2])+'</small></span></label></td>'+cell(i[4])+cell(i[5])+'<td class="p bud">'+money(Math.min(i[4][0],i[5][0]))+'<small>'+(b?'Walmart':'Target')+'</small></td></tr>'}).join('')).join('')+
+ '</tbody><tfoot><tr><td>Total</td><td class="p" id="fw">'+money(x.w)+'</td><td class="p" id="ft">'+money(x.t)+'</td><td class="p bud" id="fb">'+money(x.b)+'</td></tr></tfoot></table></div>'+
+ '<div class="bar"><button class="btn" id="copy">Copy budget list</button><button class="btn" id="reset">Reset</button></div></div>'+
+ '<div class="panel"><h2>Ingredients</h2><div class="cols">'+r.ing.map(s=>'<div><h3>'+esc(s[0])+'</h3><ul class="ing">'+s[1].map(l=>'<li><span>'+esc(l[0])+'</span><b>'+esc(l[1])+'</b></li>').join('')+'</ul></div>').join('')+'</div></div>'+
+ '<div class="panel"><h2>Steps</h2><ol class="steps">'+r.steps.map((s,n)=>'<li><div><strong>'+esc(s[0])+'</strong>'+esc(s[1])+(s[2]?'<br><button class="tm" data-t="'+n+'">Timer '+(s[2]>=60?s[2]/60+' hr':s[2]+' min')+'</button>':'')+'</div></li>').join('')+'</ol></div>'+
+ '<div class="panel"><h2>Tips</h2><ul class="tips">'+r.tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>'+
+ '</div></section>';
+ document.title=r.title;
+ const upd=()=>{const y=tot(r);['w','t','b'].forEach(k=>{document.getElementById('t'+k).textContent=money(y[k]);document.getElementById('f'+k).textContent=money(y[k])})};
+ app.querySelector('tbody').addEventListener('change',e=>{const tr=e.target.closest('tr');const id=tr.dataset.id;h[id]=e.target.checked?0:1;tr.classList.toggle('have',!!h[id]);save();upd()});
+ document.getElementById('reset').addEventListener('click',()=>{delete st[r.id];save();view(r)});
+ document.getElementById('copy').addEventListener('click',async e=>{const txt=r.title+' — budget list\n'+r.items.filter(i=>!h[i[0]]).map(i=>{const b=i[4][0]<=i[5][0];return '- '+i[1]+' ('+i[2]+') '+money(Math.min(i[4][0],i[5][0]))+' at '+(b?'Walmart':'Target')}).join('\n')+'\nTotal: '+money(tot(r).b);try{await navigator.clipboard.writeText(txt);e.target.textContent='Copied'}catch(err){e.target.textContent='Copy blocked'}setTimeout(()=>e.target.textContent='Copy budget list',1800)});
+ app.querySelector('.steps').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)startT(r.steps[+b.dataset.t])});
+};
+
+let tid=null,end=0;
+const tbox=document.getElementById('timer'),tl=document.getElementById('tleft');
+const tick=()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));tl.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s<=0){clearInterval(tid);tl.textContent='Done';try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}};
+const startT=s=>{clearInterval(tid);end=Date.now()+s[2]*60000;document.getElementById('tname').textContent=s[0];tbox.classList.add('on');tick();tid=setInterval(tick,1000)};
+document.getElementById('tstop').addEventListener('click',()=>{clearInterval(tid);tbox.classList.remove('on')});
+
+const route=()=>{const id=location.hash.slice(1);const r=recipes.find(x=>x.id===id);r?view(r):home();window.scrollTo(0,0)};
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
