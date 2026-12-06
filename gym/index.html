@@ -69,6 +69,13 @@ details.tip p{margin-top:4px}
 .btn{font:700 16px Archivo,sans-serif;border:0;border-radius:12px;padding:14px 18px;min-height:48px;cursor:pointer;background:var(--red);color:#fff;width:100%;margin-top:16px}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);width:auto;margin-top:0}
 .week{display:grid;gap:8px}
+.tl{display:grid;gap:6px;margin-top:10px}
+.tb{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:var(--soft)}
+.tb span{font-size:14px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tb.w{box-shadow:inset 4px 0 0 var(--mute)}
+.tb.c{box-shadow:inset 4px 0 0 var(--blue)}
+.tb.g{background:var(--red);color:#fff}
+.tb.g span{color:#fff}
 .day{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink)}
 .day b{font:800 22px Archivo,sans-serif;font-stretch:112%}
 .day.today{box-shadow:inset 4px 0 0 var(--red);border-color:var(--red)}
@@ -119,7 +126,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,s
 
 <script>
 {
-const START=new Date(2026,11,14); // Mon Dec 14, 2026, after finals
+const START=new Date(2026,11,9); // Wed Dec 9, 2026, after last final
+const SPRING_START=new Date(2027,0,19); // UTEP spring 2027 classes start
 const ME={height:"5'8\"",weight:160};
 // Machine outline drawings (64x64, stroke = currentColor)
 const base='<path d="M10 56h44"/>';
@@ -187,6 +195,27 @@ lower:{name:'Lower',sub:'Quads · hamstrings · calves · abs',ex:['lpr','le','s
 };
 const WEEK=[['Mon','push'],['Tue','pull'],['Wed','legs'],['Thu','abs'],['Fri','upper'],['Sat','lower'],['Sun',null]];
 const byDow=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+// Finals week from Fall_Finals_Week.xlsx (w = work, c = class/exam)
+const FW={
+'2026-12-07':{blocks:[['12:30–3:30 PM','Work','w'],['4–5 PM','Final exam','c']],key:null,note:'Finals: no gym. Sleep and study.'},
+'2026-12-08':{blocks:[['11 AM–4 PM','Work','w']],key:null,note:'Finals: no gym. Study for Wednesday.'},
+'2026-12-09':{blocks:[['10 AM–1 PM','Last final','c'],['1:30–5 PM','Work','w']],key:'push',time:'6:00 PM',note:'First workout back. Go easy.'},
+'2026-12-10':{blocks:[['8 AM–12 PM','Work','w']],key:'pull',time:'2:00 PM'},
+'2026-12-11':{blocks:[['10 AM–1:30 PM','Work','w']],key:'legs',time:'3:00 PM'},
+'2026-12-12':{blocks:[],key:'abs',time:'11:00 AM'},
+'2026-12-13':{blocks:[],key:null,note:'Full rest'}};
+// Spring 2027 week from Spring_2027_Schedule.xlsx
+const SP={Mon:[['8–11 AM','Work','w'],['11:30 AM–3 PM','Class','c']],Tue:[['8–10 AM','Work','w'],['10:30 AM–12 PM','Class','c'],['1:30–4:30 PM','Class','c']],Wed:[['8–11 AM','Work','w'],['11:30 AM–3 PM','Class','c']],Thu:[['8–10 AM','Work','w'],['10:30 AM–12 PM','Class','c'],['12:30–4:30 PM','Work','w']],Fri:[['8–11 AM','Work','w'],['11:30 AM–1:30 PM','Class','c'],['2–4 PM','Work','w']],Sat:[],Sun:[]};
+const SPG={Mon:'3:30 PM',Tue:'5:00 PM',Wed:'3:30 PM',Thu:'5:00 PM',Fri:'4:30 PM',Sat:'11:00 AM',Sun:null};
+const TRIP=['2027-01-14','2027-01-15','2027-01-16','2027-01-17','2027-01-18'];
+const dayPlan=d=>{const k=ymd(d),dow=byDow[d.getDay()];
+ if(FW[k])return Object.assign({phase:'Finals week',time:null},FW[k]);
+ if(d<START)return{blocks:[],key:null,time:null,note:'Before your start date',phase:''};
+ if(TRIP.includes(k))return{blocks:[],key:null,time:null,note:'Birthday trip: no gym. Walk a lot and enjoy it.',phase:'Trip'};
+ const key=WEEK.find(x=>x[0]===dow)[1];
+ if(d>=SPRING_START)return{blocks:SP[dow],key,time:key?SPG[dow]:null,note:key?'':'Full rest',phase:'Spring semester'};
+ return{blocks:[],key,time:key?'Same time every day':null,note:key?'':'Full rest',phase:'Winter break'}};
+const tline=p=>'<div class="tl">'+p.blocks.map(b=>'<div class="tb '+b[2]+'"><span>'+b[0]+'</span><b>'+b[1]+'</b></div>').join('')+(p.key?'<div class="tb g"><span>'+p.time+'</span><b>Gym: '+D[p.key].name+(p.note?' · '+p.note:'')+'</b></div>':'<div class="tb"><span></span><b>'+(p.note||'Rest')+'</b></div>')+'</div>';
 const CARDIO_GOAL=WEEK.reduce((a,w)=>a+(w[1]?C[D[w[1]].cardio][1]:0),0);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -198,7 +227,7 @@ const save=()=>{try{localStorage.setItem('gymlog2',JSON.stringify(st))}catch(e){
 let app=document.getElementById('app');
 const toast=t=>{const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1800)};
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
-const todayKey=()=>WEEK.find(x=>x[0]===byDow[today().getDay()])[1];
+const todayKey=()=>dayPlan(today()).key;
 const lastFor=id=>{for(let i=st.hist.length-1;i>=0;i--){const s=(st.hist[i].ex||{})[id];if(s&&s.length)return{date:st.hist[i].date,sets:s}}return null};
 const weekStart=()=>{const t=today(),m=new Date(t);m.setDate(t.getDate()-((t.getDay()+6)%7));return m};
 const thisWeek=()=>{const m=weekStart();return st.hist.filter(h=>pd(h.date)>=m)};
@@ -207,10 +236,10 @@ const reps=x=>x[4]===x[5]?x[4]:x[4]+'–'+x[5];
 const vToday=()=>{
  const t=today(),days=Math.round((START-t)/864e5),tk=todayKey(),key=st.sel||tk||'push',d=D[key],dr=st.draft[key]||{};
  const wk=thisWeek(),lifts=wk.filter(h=>h.ex&&Object.keys(h.ex).length).length;
- const status=days>0?'<span class="pill red">Starts Mon, Dec 14 · '+days+' day'+(days===1?'':'s')+'</span>':(tk?'<span class="pill red">Today: '+D[tk].name+'</span>':'<span class="pill">Sunday: full rest</span>');
+ const tp=dayPlan(t);const status=days>0?'<span class="pill red">First workout: Wed, Dec 9 · 6 PM</span>':(tk?'<span class="pill red">Today: '+D[tk].name+' · '+tp.time+'</span>':'<span class="pill">No gym today</span>');
  const c=C[d.cardio],cd=dr._cardio||{};
  app.innerHTML='<h1>Gym Log</h1><div class="status">'+status+'<span class="pill">'+lifts+' of 6 days this week</span></div>'+
- '<div class="chips" role="group" aria-label="Workout">'+WEEK.filter(w=>w[1]).map(w=>'<button data-d="'+w[1]+'" aria-pressed="'+(w[1]===key)+'">'+D[w[1]].name+'<small>'+w[0]+'</small></button>').join('')+'</div>'+
+ '<section class="box"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>Today\'s schedule</strong><span class="mute small">'+tp.phase+'</span></div>'+tline(tp)+'</section>'+'<div class="chips" role="group" aria-label="Workout">'+WEEK.filter(w=>w[1]).map(w=>'<button data-d="'+w[1]+'" aria-pressed="'+(w[1]===key)+'">'+D[w[1]].name+'<small>'+w[0]+'</small></button>').join('')+'</div>'+
  '<p class="mute small" style="margin-top:6px">'+d.sub+' · 2 hard working sets each, like the videos · about '+(d.ex.length*6+c[1])+' min</p>'+
  (()=>{const wn=days>0?1:Math.floor((t-START)/6048e5)+1;return wn<=2?'<section class="box" style="border-color:var(--red)"><strong>Week '+wn+' of 2: ease back in</strong><p class="small" style="margin-top:4px">You\'re coming back after a break, so for the first two weeks: stop each set with 2–3 reps left, and do half the cardio time. The goal right now is just showing up. Week 3, go full effort.</p></section>':wn<=4?'<section class="box"><strong>Week '+wn+': full effort</strong><p class="small mute" style="margin-top:4px">Both sets hard, 0–1 reps left. Full cardio time.</p></section>':''})()+'<section class="box warm"><strong>Warm-up first</strong><ol class="small"><li>5–10 min light cardio (bike or treadmill)</li><li>On the first exercise: 1 set at 50% for 4–6 reps</li><li>75% for 2–3 reps, then 90% for 1 rep</li><li>Rest 1–2 min between, then start your working sets</li></ol></section>'+
  d.ex.map(id=>{const x=X[id],l=lastFor(id),s=dr[id]||[];
@@ -238,13 +267,17 @@ const vToday=()=>{
 };
 
 const vPlan=()=>{
- const tdow=byDow[today().getDay()];
- app.innerHTML='<h1>Your week</h1><p class="mute">Built from your 7 videos: the Push/Pull/Legs + Upper/Lower split, with the rest-and-abs day in the middle. 2 hard working sets per exercise, Planet Fitness machines. Starts Mon, Dec 14.</p><h2>Schedule</h2><div class="week">'+
- WEEK.map(w=>{const d=D[w[1]];return '<a class="day'+(w[0]===tdow?' today':'')+(d?'':' rest')+'" href="#today" data-d="'+(w[1]||'')+'"><b>'+w[0]+'</b><div>'+(d?'<strong>'+d.name+'</strong><div class="small mute">'+d.ex.map(i=>X[i][0]).join(' · ')+'</div><div class="small" style="color:var(--blue)">+ '+C[d.cardio][1]+' min '+C[d.cardio][0].toLowerCase()+'</div>':'<span class="mute">Full rest</span>')+'</div></a>'}).join('')+'</div>'+
+ const t=today(),wd=w=>{const d=D[w];return d?'<strong>'+d.name+'</strong><div class="small mute">'+d.ex.map(i=>X[i][0]).join(' · ')+'</div><div class="small" style="color:var(--blue)">+ '+C[d.cardio][1]+' min '+C[d.cardio][0].toLowerCase()+'</div>':''};
+ const next=Array.from({length:14},(_,i)=>{const d=new Date(t);d.setDate(t.getDate()+i);return d});
+ app.innerHTML='<h1>Your schedule</h1><p class="mute">Your work, finals and classes from your spreadsheets, with gym time placed after them. The split comes from your 7 videos: Push/Pull/Legs + Upper/Lower, with an abs and cardio day in the middle.</p>'+
+ '<h2>Next 2 weeks</h2><div class="week">'+next.map((d,i)=>{const p=dayPlan(d);return '<a class="day'+(i===0?' today':'')+(p.key?'':' rest')+'" href="#today" data-d="'+(p.key||'')+'"><b style="font-size:16px;line-height:1.15">'+byDow[d.getDay()]+'<br><span class="mute" style="font-weight:600">'+(d.getMonth()+1)+'/'+d.getDate()+'</span></b><div>'+(p.key?'<strong>'+D[p.key].name+'</strong> <span class="small" style="color:var(--red);font-weight:700;white-space:nowrap">'+p.time+'</span>':'<span class="mute">'+p.note+'</span>')+(p.blocks.length?'<div class="small mute">'+p.blocks.map(b=>b[1]+' '+b[0]).join(' · ')+'</div>':'')+'</div></a>'}).join('')+'</div>'+
+ '<h2>Spring semester week (from Jan 19)</h2><p class="small mute">The gym goes right after your last class or work block, so you never have to go back to campus.</p><div class="week" style="margin-top:8px">'+
+ WEEK.map(w=>{const b=SP[w[0]];return '<a class="day'+(w[1]?'':' rest')+'" href="#today" data-d="'+(w[1]||'')+'"><b>'+w[0]+'</b><div>'+(b.length?'<div class="small mute">'+b.map(x=>x[1]+' '+x[0]).join(' · ')+'</div>':'')+(w[1]?'<div class="small" style="color:var(--red);font-weight:700">Gym '+SPG[w[0]]+'</div>'+wd(w[1]):'<span class="mute">Full rest</span>')+'</div></a>'}).join('')+'</div>'+
+ '<h2>Winter break (Dec 14 – Jan 18)</h2><p>Same split every week. Pick one gym time and keep it every day, since the same time builds the habit fastest. Jan 14–18 is your birthday trip, marked as no gym.</p>'+
  '<h2>Weekly cardio</h2><p>'+CARDIO_GOAL+' minutes total, plus 8,000–10,000 steps a day. Mostly incline walking (easy to recover from, burns fat without hurting your lifting), one sprint day for soccer, and a longer session or a soccer game on the abs day.</p>'+
- '<h2>How to progress</h2><ul class="ul"><li>Do the warm-up from the video before your first exercise.</li><li>Both working sets should be hard: stop when you have 0–1 good reps left.</li><li>Beat last time by 1 rep or 5 lb. The app shows your last numbers and tells you when to go up.</li><li>Week 1 after finals: go easier. Soreness after a break is normal.</li><li>Busy week? Skip Thursday first, then merge Push + Pull into Upper.</li></ul>'+
+ '<h2>How to progress</h2><ul class="ul"><li>Do the warm-up from the video before your first exercise.</li><li>Both working sets should be hard: stop when you have 0–1 good reps left.</li><li>Beat last time by 1 rep or 5 lb. The app shows your last numbers and tells you when to go up.</li><li>Weeks 1–2: go easier. Soreness after a break is normal.</li><li>Busy week? Skip Thursday first, then merge Push + Pull into Upper.</li></ul>'+
  '<h2>Notes on the videos</h2><p class="small mute">The Pull day video lists 3 back exercises but only shows the lat pulldown, so I added seated cable row and chest-supported row. Push Day A and Push Day B are mixed across Monday and Friday so you hit chest, shoulders and triceps two ways.</p>';
- app.querySelectorAll('.day[data-d]').forEach(a=>a.onclick=()=>{if(a.dataset.d){st.sel=a.dataset.d;save()}});
+ app.querySelectorAll('.day[data-d]').forEach(a=>a.onclick=()=>{st.sel=a.dataset.d||null;save()});
 };
 
 const vProg=()=>{
