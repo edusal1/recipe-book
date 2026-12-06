@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+  <rect width="180" height="180" fill="#1c1e1c"/>
+  <!-- top left: recipe book (green) -->
+  <rect x="30" y="30" width="56" height="56" rx="15" fill="#3b4a3f"/>
+  <path d="M42 48c6-2 11-2 16 1v24c-5-3-10-3-16-1z" fill="#f2ede4"/>
+  <path d="M74 48c-6-2-11-2-16 1v24c5-3 10-3 16-1z" fill="#e4ddd0"/>
+  <!-- top right: gym (charcoal, red + blue plates) -->
+  <rect x="94" y="30" width="56" height="56" rx="15" fill="#2e2e2e"/>
+  <rect x="104" y="56" width="36" height="4" rx="2" fill="#c9c9c9"/>
+  <rect x="107" y="45" width="8" height="26" rx="2" fill="#e0475b"/>
+  <rect x="129" y="45" width="8" height="26" rx="2" fill="#4f7fe0"/>
+  <!-- bottom: more apps to come -->
+  <rect x="30" y="94" width="56" height="56" rx="15" fill="#3a332d"/>
+  <circle cx="58" cy="122" r="9" fill="#d9763f"/>
+  <rect x="94" y="94" width="56" height="56" rx="15" fill="#2a2d2a"/>
+  <path d="M110 122h24M122 110v24" stroke="#8f948e" stroke-width="5" stroke-linecap="round"/>
+</svg>

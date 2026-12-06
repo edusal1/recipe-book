@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Apps">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#181a18">
+<title>My Apps</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Home page for all of Eduardo's apps. Same quiet look as Recipe Book:
+   soft grey ground (never pure white), charcoal at night, one row per app. */
+:root{color-scheme:light dark;--bg:light-dark(#eeefec,#181a18);--card:light-dark(#f8f8f6,#212321);--ink:light-dark(#2b2d2b,#e0e2de);--mute:light-dark(#6a6e69,#9a9e98);--line:light-dark(#dcdfda,#2e312e);--acc:light-dark(#c8642f,#e39363)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,-apple-system,sans-serif;min-height:100dvh;
+  padding:calc(env(safe-area-inset-top) + 28px) max(env(safe-area-inset-right),18px) calc(env(safe-area-inset-bottom) + 28px) max(env(safe-area-inset-left),18px);
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.wrap{max-width:560px;margin:0 auto}
+.date{color:var(--mute);font-size:14px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin:0}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:4px 0 26px;font-weight:700}
+h2{font-size:14px;font-weight:500;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:30px 0 10px}
+.list{display:grid;gap:12px}
+.app{display:flex;align-items:center;gap:16px;padding:14px 16px 14px 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;color:inherit;text-decoration:none;min-height:88px;transition:transform .12s}
+.app:active{transform:scale(.98)}
+.app img{width:60px;height:60px;border-radius:14px;flex:none}
+.app .t{flex:1;display:grid;gap:2px}
+.app strong{font-size:19px;font-weight:600;line-height:1.2}
+.app span{color:var(--mute);font-size:15px;line-height:1.35}
+.app svg.go{width:20px;height:20px;flex:none;color:var(--mute)}
+.app.soon{background:transparent;border-style:dashed}
+.app.soon .ph{width:60px;height:60px;border-radius:14px;flex:none;border:1px dashed var(--line);display:grid;place-items:center;color:var(--mute)}
+.app.soon .ph svg{width:26px;height:26px}
+.app.soon strong{color:var(--mute)}
+.tip{color:var(--mute);font-size:14px;margin:34px 0 0;text-align:center}
+@media (display-mode:standalone){.tip{display:none}}
+a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="date" id="date"></p>
+  <h1 id="hi">Hi, Eduardo</h1>
+
+  <div class="list">
+    <a class="app" href="../">
+      <img src="../icon.png" alt="">
+      <div class="t"><strong>Recipe Book</strong><span>Air fryer recipes with Walmart and Target prices</span></div>
+      <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+    <a class="app" href="../gym/">
+      <img src="../gym/icon.png" alt="">
+      <div class="t"><strong>Gym Log</strong><span id="gymline">Today's workout, sets and progress</span></div>
+      <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+
+  <h2>Coming soon</h2>
+  <div class="list">
+    <div class="app soon">
+      <div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11h16a8 8 0 0 1-16 0zM9 7c0-1 1-1 1-2M14 7c0-1 1-1 1-2"/></svg></div>
+      <div class="t"><strong>Meal Prep</strong><span>What to eat each day to hit your protein</span></div>
+    </div>
+    <div class="app soon">
+      <div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+      <div class="t"><strong>Daily Schedule</strong><span>Work, classes, gym and meals in one place</span></div>
+    </div>
+  </div>
+
+  <p class="tip">On iPhone: Share, then Add to Home Screen.</p>
+</main>
+<script>
+// Lets Recipe Book and Gym Log show a small "Apps" button to come back here.
+try{sessionStorage.setItem('fromHub','1')}catch(e){}
+
+const now=new Date();
+document.getElementById('date').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+const h=now.getHours();
+document.getElementById('hi').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', Eduardo';
+
+// Weekly split from the Gym Log (Sun..Sat). Finals week and the birthday trip are special cases.
+const split=['Rest day','Push day','Pull day','Leg day','Abs + cardio','Upper day','Lower day'];
+const ymd=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();
+let today=split[now.getDay()];
+if(ymd<20261209)today='No workout today';
+else if(ymd<=20261213)today={20261209:'Push day',20261210:'Pull day',20261211:'Leg day',20261212:'Abs + cardio',20261213:'Rest day'}[ymd];
+else if(ymd>=20270114&&ymd<=20270118)today='Trip, no gym';
+document.getElementById('gymline').textContent='Today: '+today;
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"name":"My Apps","short_name":"Apps","start_url":"./","scope":"../","display":"standalone","background_color":"#181a18","theme_color":"#181a18","icons":[{"src":"icon.png","sizes":"180x180","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
