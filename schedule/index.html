@@ -143,7 +143,10 @@ function render(){
     tl.appendChild(li);
   });
 
-  $('empty').innerHTML=items.length?'':'<div class="empty"><b>No plan for this day yet</b>Tell Claude your plan and it will show up here.</div>';
+  const nx=new Date(shown);nx.setDate(nx.getDate()+1);
+  const hasNext=!!(window.PLANS||{})[key(nx)];
+  $('empty').innerHTML=items.length?'':'<div class="empty"><b>No plan for this day yet</b>Tell Claude your plan and it will show up here.'+(hasNext?'<br><button class="today" id="seenext">See tomorrow’s plan ›</button>':'')+'</div>';
+  if(!items.length&&hasNext)$('seenext').onclick=()=>step(1);
   $('hint').textContent=items.length?'Tap an item to check it off.':'';
 }
 
