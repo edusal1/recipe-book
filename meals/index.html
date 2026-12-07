@@ -285,5 +285,7 @@ window.addEventListener('hashchange',route);
 route();
 }
 </script>
+<script>/* "Apps" button, only shown when opened from the My Apps home page */
+try{if(sessionStorage.getItem('fromHub')){const a=document.createElement('a');a.href='../home/';a.textContent='‹ Apps';a.setAttribute('aria-label','Back to all apps');a.style.cssText='position:fixed;z-index:50;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 12px);padding:6px 12px;border-radius:999px;font:500 14px system-ui,-apple-system,sans-serif;text-decoration:none;color:inherit;background:color-mix(in srgb,currentColor 12%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)';document.body.appendChild(a)}}catch(e){}</script>
 </body>
 </html>
