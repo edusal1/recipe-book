@@ -65,20 +65,17 @@ a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
       <div class="t"><strong>Meal Prep</strong><span>What to eat each day to hit your protein</span></div>
       <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
     </a>
-  </div>
-
-  <h2>Coming soon</h2>
-  <div class="list">
-    <div class="app soon">
-      <div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
-      <div class="t"><strong>Daily Schedule</strong><span>Work, classes, gym and meals in one place</span></div>
-    </div>
+    <a class="app" href="../schedule/">
+      <img src="../schedule/icon.png" alt="">
+      <div class="t"><strong>Daily Schedule</strong><span id="schedline">Today's plan, hour by hour</span></div>
+      <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
   </div>
 
   <p class="tip">On iPhone: Share, then Add to Home Screen.</p>
 </main>
 <script>
-// Lets Recipe Book and Gym Log show a small "Apps" button to come back here.
+// Lets every app show a small "Apps" button to come back here.
 try{sessionStorage.setItem('fromHub','1')}catch(e){}
 
 const now=new Date();
@@ -94,6 +91,18 @@ if(ymd<20261209)today='No workout today';
 else if(ymd<=20261213)today={20261209:'Push day',20261210:'Pull day',20261211:'Leg day',20261212:'Abs + cardio',20261213:'Rest day'}[ymd];
 else if(ymd>=20270114&&ymd<=20270118)today='Trip, no gym';
 document.getElementById('gymline').textContent='Today: '+today;
+// Daily Schedule: show what's next today.
+const ds=document.createElement('script');ds.src='../schedule/data.js?t='+Date.now();
+ds.onload=()=>{
+  const k=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  const p=(window.PLANS||{})[k];if(!p)return;
+  const nm=now.getHours()*60+now.getMinutes(),m=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+  const it=p.items.slice().sort((a,b)=>m(a.time)-m(b.time)).find(x=>m(x.end||x.time)>nm);
+  if(!it)return;
+  let [hh,mm]=it.time.split(':').map(Number);const t=(hh%12||12)+':'+String(mm).padStart(2,'0')+(hh<12?' AM':' PM');
+  document.getElementById('schedline').textContent=(m(it.time)<=nm?'Now: ':'Next: ')+it.title+(m(it.time)<=nm?'':' at '+t);
+};
+document.head.appendChild(ds);
 </script>
 </body>
 </html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schedule">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1c22">
+<title>Daily Schedule</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Daily Schedule: today's plan as a quiet timeline.
+   Soft grey-lilac ground (never pure white), deep slate at night.
+   Colors by kind: study blue, work amber, exam rose, gym red, meal green, personal sage. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#eeeef1,#1a1c22);--card:light-dark(#f8f8fa,#23252d);--ink:light-dark(#2a2c33,#e2e2e8);--mute:light-dark(#6b6e78,#9a9da8);--line:light-dark(#dcdde3,#30333d);
+  --acc:light-dark(#4f6fb0,#8fb3e8);
+  --study:light-dark(#4f78c2,#8fb3e8);--work:light-dark(#b07a26,#e8b46a);--exam:light-dark(#c2506a,#e6889a);--me:light-dark(#5f8a6e,#93bfa0);--gym:light-dark(#c2444f,#ef7f86);--meal:light-dark(#4d9286,#7cc4b2)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,-apple-system,sans-serif;min-height:100dvh;
+  padding:calc(env(safe-area-inset-top) + 24px) max(env(safe-area-inset-right),18px) calc(env(safe-area-inset-bottom) + 28px) max(env(safe-area-inset-left),18px);
+  -webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.kicker{color:var(--mute);font-size:14px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin:0}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:4px 0 0;font-weight:700}
+.nav{display:flex;gap:6px;flex:none}
+.nav button{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.nav button svg{width:20px;height:20px}
+.today[hidden]{display:none}
+.today{display:inline-block;margin:10px 0 0;font:500 14px Rubik,system-ui,sans-serif;color:var(--acc);background:none;border:0;padding:6px 0;cursor:pointer}
+.note{margin:14px 0 0;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--exam) 14%,transparent);color:var(--ink);font-size:15px;font-weight:500}
+.note::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--exam)}
+.next{margin:20px 0 6px;padding:16px 18px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.next small{display:block;color:var(--mute);font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.next strong{display:block;font-size:21px;font-weight:600;line-height:1.25;margin-top:2px}
+.next span{color:var(--mute);font-size:15px}
+.tl{list-style:none;margin:22px 0 0;padding:0}
+.it{display:grid;grid-template-columns:62px 22px 1fr;column-gap:10px;cursor:pointer}
+.tm{text-align:right;font-size:14px;font-weight:500;color:var(--mute);padding-top:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rail{position:relative;display:flex;justify-content:center}
+.rail::before{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--line)}
+.it:first-child .rail::before{top:20px}.it:last-child .rail::before{bottom:calc(100% - 20px)}
+.dot{position:relative;margin-top:14px;width:14px;height:14px;border-radius:50%;background:var(--k);box-shadow:0 0 0 4px var(--bg)}
+.box{margin:4px 0 10px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--k);transition:opacity .2s}
+.box b{display:block;font-weight:600;font-size:17px;line-height:1.3}
+.box .sub{display:block;color:var(--mute);font-size:14px;line-height:1.4}
+.it.now .box{background:color-mix(in srgb,var(--k) 13%,var(--card));border-color:color-mix(in srgb,var(--k) 45%,var(--line))}
+.it.now .dot{box-shadow:0 0 0 4px var(--bg),0 0 0 7px color-mix(in srgb,var(--k) 35%,transparent)}
+.tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--k);color:var(--bg);font-size:12px;font-weight:600;vertical-align:2px}
+.it.done .box,.it.done .tm{opacity:.5}
+.it.done .box b{text-decoration:line-through;text-decoration-thickness:1.5px}
+.it.done .dot{background:var(--bg);box-shadow:0 0 0 2px var(--k) inset,0 0 0 4px var(--bg)}
+.empty{margin:40px 0;padding:28px 20px;text-align:center;border:1px dashed var(--line);border-radius:18px;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.hint{color:var(--mute);font-size:13px;text-align:center;margin:22px 0 0}
+button:focus-visible,.it:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:14px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <div>
+      <p class="kicker" id="kicker"></p>
+      <h1 id="title"></h1>
+    </div>
+    <div class="nav">
+      <button id="prev" aria-label="Previous day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="nextd" aria-label="Next day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+  <button class="today" id="back" hidden>Back to today</button>
+  <div id="note"></div>
+  <div id="next"></div>
+  <ol class="tl" id="tl"></ol>
+  <div id="empty"></div>
+  <p class="hint" id="hint"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const fmt=t=>{let[h,m]=t.split(':').map(Number);const ap=h<12?'AM':'PM';h=h%12||12;return h+(m?':'+String(m).padStart(2,'0'):':00')+' '+ap};
+const short=t=>fmt(t).replace(' AM','').replace(' PM','');
+const range=it=>it.end?(fmt(it.time).slice(-2)===fmt(it.end).slice(-2)?short(it.time):fmt(it.time))+' to '+fmt(it.end):fmt(it.time);
+const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
+
+let shown=new Date();shown.setHours(0,0,0,0);
+let checks={};try{checks=JSON.parse(localStorage.getItem('sched-done')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('sched-done',JSON.stringify(checks))}catch(e){}};
+
+function render(){
+  const now=new Date(),today=new Date(now);today.setHours(0,0,0,0);
+  const k=key(shown),diff=Math.round((shown-today)/864e5);
+  const plan=(window.PLANS||{})[k];
+  const items=plan?plan.items.slice().sort((a,b)=>mins(a.time)-mins(b.time)):[];
+  $('kicker').textContent=shown.toLocaleDateString('en-US',{weekday:'long'});
+  $('title').textContent=diff===0?'Today':diff===1?'Tomorrow':diff===-1?'Yesterday':shown.toLocaleDateString('en-US',{month:'long',day:'numeric'});
+  if(Math.abs(diff)<=1)$('kicker').textContent+=', '+shown.toLocaleDateString('en-US',{month:'long',day:'numeric'});
+  $('back').hidden=diff===0;
+  $('note').innerHTML=plan&&plan.note?'<span class="note"></span>':'';
+  if(plan&&plan.note)$('note').firstChild.textContent=plan.note;
+
+  // Which item is happening now (today only): the last one that has started and not ended.
+  const nm=now.getHours()*60+now.getMinutes();
+  let cur=-1;
+  if(diff===0)items.forEach((it,i)=>{const s=mins(it.time),e=it.end?mins(it.end):(items[i+1]?mins(items[i+1].time):s+30);if(nm>=s&&nm<e)cur=i});
+  const nextIdx=diff===0?items.findIndex(it=>mins(it.time)>nm):-1;
+
+  // "Now / Up next" card
+  let card='';
+  if(diff===0&&items.length){
+    if(cur>=0){const it=items[cur];card='<div class="next"><small>Now</small><strong></strong><span>'+(it.end?'Until '+fmt(it.end)+', '+dur(mins(it.end)-nm)+' left':range(it))+'</span></div>'}
+    else if(nextIdx>=0){const it=items[nextIdx];card='<div class="next"><small>Up next</small><strong></strong><span>'+fmt(it.time)+', in '+dur(mins(it.time)-nm)+'</span></div>'}
+    else card='<div class="next"><small>All done</small><strong></strong><span>Nice work today.</span></div>';
+  }
+  $('next').innerHTML=card;
+  if(card){const it=cur>=0?items[cur]:nextIdx>=0?items[nextIdx]:null;$('next').querySelector('strong').textContent=it?it.title:'That’s the day'}
+
+  const tl=$('tl');tl.innerHTML='';
+  items.forEach((it,i)=>{
+    const id=k+'|'+it.time+'|'+it.title;
+    const past=diff<0||(diff===0&&(it.end?mins(it.end):(items[i+1]?mins(items[i+1].time):mins(it.time)+30))<=nm);
+    const done=id in checks?checks[id]:past;
+    const li=document.createElement('li');
+    li.className='it'+(i===cur?' now':'')+(done&&i!==cur?' done':'');
+    li.style.setProperty('--k','var(--'+(it.kind||'me')+')');
+    li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-pressed',done);
+    li.innerHTML='<div class="tm"></div><div class="rail"><div class="dot"></div></div><div class="box"><b></b><span class="sub"></span></div>';
+    li.querySelector('.tm').textContent=short(it.time);
+    const b=li.querySelector('b');b.textContent=it.title;
+    if(i===cur){const t=document.createElement('span');t.className='tag';t.textContent='Now';b.appendChild(t)}
+    li.querySelector('.sub').textContent=[it.end?range(it):fmt(it.time),it.note].filter(Boolean).join(' · ');
+    const toggle=()=>{checks[id]=!done;save();render()};
+    li.onclick=toggle;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}};
+    tl.appendChild(li);
+  });
+
+  $('empty').innerHTML=items.length?'':'<div class="empty"><b>No plan for this day yet</b>Tell Claude your plan and it will show up here.</div>';
+  $('hint').textContent=items.length?'Tap an item to check it off.':'';
+}
+
+const step=n=>{shown.setDate(shown.getDate()+n);render()};
+$('prev').onclick=()=>step(-1);$('nextd').onclick=()=>step(1);
+$('back').onclick=()=>{shown=new Date();shown.setHours(0,0,0,0);render()};
+setInterval(render,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+
+// Load the latest plans every time (skip the cache so a new day's plan shows up right away).
+const s=document.createElement('script');s.src='data.js?t='+Date.now();
+s.onload=s.onerror=render;document.head.appendChild(s);
+</script>
+<script>/* "Apps" button, only shown when opened from the My Apps home page */
+try{if(sessionStorage.getItem('fromHub')){const a=document.createElement('a');a.href='../home/';a.textContent='‹ Apps';a.setAttribute('aria-label','Back to all apps');a.style.cssText='position:fixed;z-index:50;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 12px);padding:6px 12px;border-radius:999px;font:500 14px system-ui,-apple-system,sans-serif;text-decoration:none;color:inherit;background:color-mix(in srgb,currentColor 12%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)';document.body.appendChild(a)}}catch(e){}</script>
+</body>
+</html>
