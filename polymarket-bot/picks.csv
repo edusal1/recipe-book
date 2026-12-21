@@ -1,6 +1,9 @@
 # Your own probabilities. One line per bet idea.
 # match   = words that appear in the Polymarket question (copy them from the site)
 # my_prob = your chance that the answer is YES, e.g. 55% or 0.55
-# Example (delete it and add your own):
+# Low-confidence first-pass picks from web research, 21 Dec 2026. Confirm lineups before betting.
 match,my_prob,note
-Will Arsenal win,55%,example line - replace with tomorrow's game
+Athletic Club win,48%,Athletic home; Guruzeta, Egiluz, Yeray out; Betis missing Antony, Ceballos, Lo Celso
+Real Betis win,26%,Betis away; several key absences
+Chelsea win,45%,Chelsea home; Squawka model 46%
+Aston Villa win,29%,Villa away; Squawka model 33%
