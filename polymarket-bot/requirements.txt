@@ -1,0 +1,3 @@
+requests>=2.31
+# Only needed for live trading:
+py-clob-client>=0.23

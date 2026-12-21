@@ -1,0 +1,6 @@
+# Your own probabilities. One line per bet idea.
+# match   = words that appear in the Polymarket question (copy them from the site)
+# my_prob = your chance that the answer is YES, e.g. 55% or 0.55
+# Example (delete it and add your own):
+match,my_prob,note
+Will Arsenal win,55%,example line - replace with tomorrow's game

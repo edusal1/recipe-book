@@ -1,0 +1,37 @@
+# Polymarket soccer bot settings. Edit these, not the code.
+
+[bankroll]
+starting = 10.0          # dollars the bot starts with (paper mode tracks this)
+kelly_fraction = 0.25    # bet a quarter of the "Kelly" size: slower growth, far fewer wipeouts
+max_stake_pct = 0.25     # never put more than 25% of the bankroll on one bet
+min_stake = 1.0          # Polymarket refuses instant-fill orders under $1
+max_open_positions = 3   # at most 3 bets running at once
+
+[strategy]
+min_edge = 0.05          # only bet when your fair price beats the market by 5+ points
+min_price = 0.10         # skip extreme longshots...
+max_price = 0.90         # ...and near-certainties (tiny upside, big downside)
+fee_rate = 0.0           # taker fee as a fraction of the price; set it if the market charges one
+min_minutes_to_kickoff = 5
+
+[markets]
+tag_slug = "soccer"      # Polymarket category to scan
+hours_ahead = 48         # only look at matches starting within 48 hours
+
+[odds]
+# Optional: compare against Pinnacle's odds (bookmaker margin removed).
+# Needs a free key from the-odds-api.com, put in .env as ODDS_API_KEY.
+enabled = false
+bookmaker = "pinnacle"
+sports = [
+  "soccer_epl",
+  "soccer_spain_la_liga",
+  "soccer_italy_serie_a",
+  "soccer_germany_bundesliga",
+  "soccer_france_ligue_one",
+  "soccer_uefa_champs_league",
+]
+
+[trading]
+mode = "paper"           # "paper" = simulated. Switch to "live" only after paper results look good.
+signature_type = 1       # 1 = email/Magic login on polymarket.com, 2 = browser wallet (MetaMask etc.), 0 = plain wallet
