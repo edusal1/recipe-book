@@ -138,3 +138,18 @@ def test_ledger_round_trip(tmp_path):
     done = led.settle("ars-win", {"Yes": 1.0, "No": 0.0})
     assert done["profit"] == pytest.approx(2.75) and led.cash == pytest.approx(12.75)
     assert "Profit so far: $+2.75" in led.summary()
+
+
+def test_ntfy_sends_to_topic():
+    from bot import notify
+    calls = []
+
+    def fake_post(url, **kw):
+        calls.append((url, kw))
+        return type("R", (), {"raise_for_status": lambda self: None})()
+
+    assert notify.send_ntfy("hi", env={"NTFY_TOPIC": "my-topic"}, post=fake_post)
+    assert calls[0][0] == "https://ntfy.sh/my-topic"
+    assert calls[0][1]["data"] == "hi".encode()
+    assert not notify.send_ntfy("hi", env={}, post=fake_post)
+    assert not notify.send_telegram("hi", env={}, post=fake_post)
