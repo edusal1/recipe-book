@@ -1,0 +1,19 @@
+# Live match alerts. Edit here, not in the code.
+
+# Each check uses one API-Football request. The free plan allows about 100 a day,
+# so 120 seconds (about 90 checks per match) keeps two matches inside that limit.
+poll_seconds = 120
+
+[[matches]]
+home = "Athletic Club"
+away = "Real Betis"
+venue = "San Mamés, Bilbao"
+lat = 43.2641
+lon = -2.9494
+
+[[matches]]
+home = "Chelsea"
+away = "Aston Villa"
+venue = "Stamford Bridge, London"
+lat = 51.4816
+lon = -0.1910
