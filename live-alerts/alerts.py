@@ -48,12 +48,18 @@ def send(text: str, title: str = "Live match") -> None:
         print(f"(ntfy failed: {e})")
 
 
+LAST_REMAINING: int | None = None  # requests left today, as reported by API-Football
+
+
 def api(path: str, params: dict) -> list:
+    global LAST_REMAINING
     key = os.environ.get("FOOTBALL_API_KEY")
     if not key:
         raise SystemExit("FOOTBALL_API_KEY is missing from live-alerts/.env")
     r = requests.get(f"{API}{path}", params=params, headers={"x-apisports-key": key}, timeout=TIMEOUT)
     r.raise_for_status()
+    remaining = r.headers.get("x-ratelimit-requests-remaining")
+    LAST_REMAINING = int(remaining) if remaining and remaining.isdigit() else LAST_REMAINING
     body = r.json()
     if body.get("errors"):
         raise RuntimeError(f"API-Football error: {body['errors']}")

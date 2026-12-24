@@ -37,3 +37,17 @@ and stops after full time. Press Ctrl+C to stop it early.
   most of that. To check less often, raise `poll_seconds` in `config.toml`.
 - Each match must be in the API's data for today. If the script says it found nothing, check the team names in `config.toml`.
 - Live data can lag the TV broadcast by a few seconds to a minute.
+
+## Automatic scanner (no team names needed)
+
+`python3 scanner.py` finds today's games in the leagues listed in `config.toml` (Premier League, La Liga,
+Serie A, Bundesliga, Ligue 1, Champions League), and watches each one through the match.
+
+- **Daily cap:** the scanner stops at 95 API-Football requests per UTC day. The count resets at 00:00 UTC.
+  The count is saved in `usage.json`. It also stops if API-Football reports fewer than 5 requests left.
+- **Per match:** about 1 request every 3 minutes, from 10 minutes before kick-off to 150 minutes after,
+  plus 2 requests each for the half-time and full-time stats.
+- **Leagues:** the league ids in `config.toml` are API-Football's. The first run prints the games it finds,
+  so check they're the right leagues.
+
+Run it on match day, a little before the first kick-off. Keep the window open.

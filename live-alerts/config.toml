@@ -17,3 +17,20 @@ away = "Aston Villa"
 venue = "Stamford Bridge, London"
 lat = 51.4816
 lon = -0.1910
+
+# Automatic scanner (scanner.py): finds today's games in these leagues by itself.
+# League ids are API-Football's. Check them on the first run; the script prints the league names it finds.
+[scanner]
+daily_cap = 95            # stop before this many requests in one UTC day
+reserve = 5               # also stop if API-Football reports this few left
+poll_seconds = 180        # one check per watched match every 3 minutes
+window_before = 10        # start watching this many minutes before kickoff
+window_after = 150        # stop watching this many minutes after kickoff
+leagues = [
+  { name = "Premier League", id = 39 },
+  { name = "La Liga", id = 140 },
+  { name = "Serie A", id = 135 },
+  { name = "Bundesliga", id = 78 },
+  { name = "Ligue 1", id = 61 },
+  { name = "Champions League", id = 2 },
+]
