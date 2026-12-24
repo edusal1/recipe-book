@@ -1,0 +1,3 @@
+# Paper picks only. No real money. One row per pick.
+# status: open (game not finished), hit, miss, void (postponed)
+date,league,home,away,kickoff_utc,market,my_prob,status,result,final_score,note
