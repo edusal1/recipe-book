@@ -34,3 +34,6 @@ leagues = [
   { name = "Ligue 1", id = 61 },
   { name = "Champions League", id = 2 },
 ]
+
+[prematch]
+season = 2026              # API-Football season year for 2026-27
